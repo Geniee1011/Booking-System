@@ -4,8 +4,10 @@ import Loader from "../components/Loader/Loader";
 import Error from "../components/Error/Error";
 
 import axios from "axios";
+import Swal from 'sweetalert2'
+import { Tabs, Divider, Flex, Tag } from 'antd';
 
-import { Tabs } from 'antd';
+
 
 const { TabPane } = Tabs;
 
@@ -21,13 +23,13 @@ const Profile = () => {
     return (
         <div className="container">
             <div className="profile-section">
-                <Tabs defaultActiveKey="1">
+                <Tabs defaultActiveKey="2">
                     <TabPane tab="My Profile" key="1">
                         <h1>My Profile</h1>
                         <hr />
                         <h1>Name: {user.name}</h1>
                         <h1>Email: {user.email}</h1>
-                        {user.isAdmin ? <h1>Admin status : Booking.Football administrator</h1> : <h1>Booking.Football Member</h1>}
+                        {user.isAdmin ? <h1>Admin status : <Tag color="green">Administrator</Tag></h1> : <h1><Tag color="blue">Booking.Football Member</Tag></h1>}
                         <hr />
                     </TabPane>
                     <TabPane tab="My Bookings" key="2">
@@ -70,7 +72,22 @@ export const MyBookings = () => {
             setIsLoading(true);
             const response = await axios.post("/api/bookings/cancelBooking/", { bookingId, courtId });
             console.log(response.data);
+
+            Swal.fire({
+                title: 'Successful',
+                text: 'Your court has been successfully cancelled!',
+                icon: 'success',
+                confirmButtonText: 'Close'
+            }).then(response => {
+                window.location.reload();
+            });
         } catch (error) {
+            Swal.fire({
+                title: 'Error',
+                text: 'Error in cancel',
+                icon: 'error',
+                confirmButtonText: 'Close'
+            })
             console.error('Error booking court:', error.response.data);
         }
     }
@@ -85,24 +102,22 @@ export const MyBookings = () => {
                             {bookings.map((booking, index) => (
                                 <div key={index}>
                                     <hr />
-                                    {/* TEST */}
                                     <p><b>Booking ID</b> : {booking._id}</p>
-                                    <p><b>Court ID</b> : {booking.courtId}</p>
-                                    {/* TEST */}
-                                    <p><b>Booking ID</b> : {booking._id}</p>
+                                    <p><b>TransactionId ID</b> : {booking.transactionId}</p>
                                     <p><b>Court Name</b> : {booking.court}</p>
                                     <p><b>Booking Date and Time</b> : {booking.startDate} to {booking.endDate}</p>
                                     <p><b>Max Players</b> : {booking.maxPlayers} people</p>
                                     <p><b>Paid Amount</b> : ${booking.totalAmount}</p>
-                                    <p><b>Booking Status</b> : {booking.status === "Booked" ? "Confirmed" : "Cancelled"}</p>
-
+                                    <p><b>Booking Status</b> : {booking.status === "Booked" ? <Tag color="blue">CONFIRMED</Tag> : (<Tag color="red">CANCELLED</Tag>)}</p>
                                     <div className="text-right">
-                                        <button
-                                            className="btn btn-primary cancel-btn"
-                                            onClick={() => { cancelBooking(booking._id, booking.courtId) }}
-                                        >Cancel booking</button>
+                                        {booking.status !== "Cancelled" && (
+                                            <button
+                                                className="btn btn-primary cancel-btn"
+                                                onClick={() => { cancelBooking(booking._id, booking.courtId) }}
+                                            >Cancel booking
+                                            </button>
+                                        )}
                                     </div>
-
                                     <hr />
                                 </div>
                             ))}
